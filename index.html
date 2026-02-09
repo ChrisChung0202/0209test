@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>永續影響力報告 Demo — TVBS Sustainability Impact Report</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Playfair+Display:wght@400;700;900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   🎨 DESIGN TOKENS — 改這裡就能換整份報告的風格
+   ============================================================ */
+:root {
+  /* 主色系 — TVBS ESG 綠色調 */
+  --color-primary: #1B7A4E;
+  --color-primary-light: #2CA06A;
+  --color-primary-dark: #145C3B;
+  --color-accent: #F4A836;
+  --color-accent-2: #E86C3A;
+
+  /* 背景與文字 */
+  --color-bg: #FAFAF6;
+  --color-bg-dark: #0D1F17;
+  --color-bg-section: #F0EDE6;
+  --color-text: #1A1A1A;
+  --color-text-light: #6B6B6B;
+  --color-text-inverse: #FFFFFF;
+
+  /* 數據卡片 */
+  --color-card-1: #1B7A4E;
+  --color-card-2: #2196A6;
+  --color-card-3: #E86C3A;
+  --color-card-4: #8B5CF6;
+
+  /* 字型 */
+  --font-heading: 'Noto Sans TC', 'Playfair Display', serif;
+  --font-body: 'Noto Sans TC', sans-serif;
+  --font-number: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+
+  /* 尺寸 */
+  --section-padding: clamp(60px, 10vw, 120px);
+  --content-max: 1200px;
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.8;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+
+.container {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 60px);
+}
+
+/* ============================================================
+   ✏️ 可編輯提示 — 所有 [data-editable] 元素 hover 時有提示框
+   ============================================================ */
+[data-editable] {
+  position: relative;
+  transition: outline 0.2s;
+}
+[data-editable]:hover {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: 4px;
+}
+[data-editable]:hover::after {
+  content: '✏️ 可在 HTML 中編輯此區塊';
+  position: absolute;
+  top: -28px;
+  left: 0;
+  font-size: 11px;
+  background: var(--color-accent);
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ============================================================
+   🧭 NAVIGATION — 側邊目錄 (desktop) / 底部列 (mobile)
+   ============================================================ */
+.side-nav {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.side-nav a {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(27,122,78,0.25);
+  border: 2px solid var(--color-primary);
+  transition: all 0.3s;
+  position: relative;
+}
+.side-nav a.active,
+.side-nav a:hover {
+  background: var(--color-primary);
+  transform: scale(1.3);
+}
+.side-nav a .tooltip {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--color-bg-dark);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.side-nav a:hover .tooltip { opacity: 1; }
+
+@media (max-width: 768px) {
+  .side-nav { display: none; }
+}
+
+/* ============================================================
+   SECTION 1 — HERO / 封面
+   ============================================================ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--color-bg-dark) 0%, #0A3024 50%, #145C3B 100%);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 600px at 20% 80%, rgba(244,168,54,0.15), transparent),
+    radial-gradient(ellipse 500px 500px at 80% 20%, rgba(27,122,78,0.2), transparent);
+  z-index: 1;
+}
+
+/* 動態粒子背景 — 地球感 */
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+.hero-particles span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  animation: float-particle linear infinite;
+}
+@keyframes float-particle {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: var(--color-text-inverse);
+  padding: 40px;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 6px 24px;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 32px;
+  backdrop-filter: blur(4px);
+  animation: fadeInUp 0.8s ease both;
+}
+
+.hero h1 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  animation: fadeInUp 0.8s 0.2s ease both;
+}
+
+.hero h1 .highlight {
+  background: linear-gradient(120deg, var(--color-accent), var(--color-accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 300;
+  opacity: 0.8;
+  margin-bottom: 48px;
+  animation: fadeInUp 0.8s 0.4s ease both;
+}
+
+.hero-date {
+  font-family: var(--font-number);
+  font-size: 14px;
+  letter-spacing: 3px;
+  opacity: 0.5;
+  animation: fadeInUp 0.8s 0.6s ease both;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255,255,255,0.4);
+  font-size: 12px;
+  letter-spacing: 2px;
+  animation: bounce 2s infinite;
+}
+.scroll-indicator .line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+}
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ============================================================
+   SECTION 2 — 永續承諾 / PLEDGE
+   ============================================================ */
+.pledge-section {
+  padding: var(--section-padding) 0;
+  background: var(--color-bg);
+  position: relative;
+}
+
+.section-label {
+  font-family: var(--font-number);
+  font-size: 13px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::before {
+  content: '';
+  width: 40px;
+  height: 2px;
+  background: var(--color-primary);
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.3;
+  margin-bottom: 40px;
+}
+
+.pledge-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+@media (max-width: 768px) {
+  .pledge-layout { grid-template-columns: 1fr; gap: 32px; }
+}
+
+.pledge-text p {
+  font-size: 1.05rem;
+  margin-bottom: 20px;
+  color: var(--color-text-light);
+}
+
+.pledge-signature {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #ddd;
+}
+.pledge-signature .name {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.pledge-signature .title {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+}
+
+.pledge-image {
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  background: linear-gradient(135deg, #e8e4dc, #d5cfc4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-light);
+  font-size: 14px;
+  position: relative;
+}
+.pledge-image .placeholder-text {
+  text-align: center;
+  padding: 20px;
+}
+.pledge-image .placeholder-text .icon { font-size: 48px; margin-bottom: 12px; }
+
+/* ============================================================
+   SECTION 3 — 數據亮點 / KEY STATS
+   ============================================================ */
+.stats-section {
+  padding: var(--section-padding) 0;
+  background: var(--color-bg-dark);
+  color: var(--color-text-inverse);
+  position: relative;
+  overflow: hidden;
+}
+
+.stats-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 90%, rgba(27,122,78,0.2), transparent 50%),
+    radial-gradient(ellipse at 90% 10%, rgba(244,168,54,0.1), transparent 50%);
+}
+
+.stats-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 500px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 36px 28px;
+  text-align: center;
+  transition: transform 0.3s, border-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,255,255,0.25);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.stat-card:nth-child(1)::before { background: var(--color-card-1); }
+.stat-card:nth-child(2)::before { background: var(--color-card-2); }
+.stat-card:nth-child(3)::before { background: var(--color-card-3); }
+.stat-card:nth-child(4)::before { background: var(--color-card-4); }
+
+.stat-icon {
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+
+.stat-number {
+  font-family: var(--font-number);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-number .unit {
+  font-size: 0.45em;
+  font-weight: 400;
+  opacity: 0.6;
+  margin-left: 4px;
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  margin-top: 8px;
+}
+
+/* ============================================================
+   SECTION 4 — 四大願景 / VISION PILLARS
+   ============================================================ */
+.vision-section {
+  padding: var(--section-padding) 0;
+  background: var(--color-bg);
+}
+
+.vision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+  margin-top: 48px;
+}
+@media (max-width: 768px) {
+  .vision-grid { grid-template-columns: 1fr; }
+}
+
+.vision-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: 1px solid #eee;
+}
+.vision-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+}
+
+.vision-card .card-accent {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 4px;
+}
+.vision-card:nth-child(1) .card-accent { background: linear-gradient(90deg, #1B7A4E, #2CA06A); }
+.vision-card:nth-child(2) .card-accent { background: linear-gradient(90deg, #E86C3A, #F4A836); }
+.vision-card:nth-child(3) .card-accent { background: linear-gradient(90deg, #2196A6, #4ECDC4); }
+.vision-card:nth-child(4) .card-accent { background: linear-gradient(90deg, #8B5CF6, #A78BFA); }
+
+.vision-card .card-icon {
+  font-size: 40px;
+  margin-bottom: 20px;
+}
+
+.vision-card h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.vision-card p {
+  font-size: 0.95rem;
+  color: var(--color-text-light);
+  line-height: 1.7;
+}
+
+.vision-card .sdg-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+.sdg-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid #ddd;
+  color: var(--color-text-light);
+}
+
+/* ============================================================
+   SECTION 5 — 倡議亮點 / HIGHLIGHTS
+   ============================================================ */
+.highlights-section {
+  padding: var(--section-padding) 0;
+  background: var(--color-bg-section);
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  margin-top: 48px;
+}
+@media (max-width: 900px) {
+  .highlights-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .highlights-grid { grid-template-columns: 1fr; }
+}
+
+.highlight-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  border: 1px solid #eee;
+}
+.highlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.08);
+}
+
+.highlight-card .card-image {
+  aspect-ratio: 16/9;
+  background: linear-gradient(135deg, #e0ddd6, #ccc8be);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 13px;
+  position: relative;
+  overflow: hidden;
+}
+.highlight-card .card-image .placeholder-text {
+  text-align: center;
+  padding: 12px;
+}
+.highlight-card .card-image .placeholder-text .icon {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.highlight-card .card-body {
+  padding: 24px;
+}
+
+.highlight-card .card-category {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 8px;
+}
+
+.highlight-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.highlight-card p {
+  font-size: 0.88rem;
+  color: var(--color-text-light);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   SECTION 6 — 永續同行 / TIMELINE
+   ============================================================ */
+.timeline-section {
+  padding: var(--section-padding) 0;
+  background: #fff;
+}
+
+.timeline {
+  position: relative;
+  margin-top: 48px;
+  padding-left: 40px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--color-primary), var(--color-accent));
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 48px;
+  padding-left: 32px;
+}
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -33px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+.timeline-date {
+  font-family: var(--font-number);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-primary);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.timeline-item h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.timeline-item p {
+  font-size: 0.92rem;
+  color: var(--color-text-light);
+  line-height: 1.7;
+}
+
+.timeline-image {
+  margin-top: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16/7;
+  background: linear-gradient(135deg, #e8e4dc, #d5cfc4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 13px;
+}
+
+/* ============================================================
+   SECTION 7 — 踏實前進 / IMPACT METRICS
+   ============================================================ */
+.metrics-section {
+  padding: var(--section-padding) 0;
+  background: var(--color-bg-section);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 48px;
+}
+@media (max-width: 768px) {
+  .metrics-grid { grid-template-columns: 1fr; }
+}
+
+.metric-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 32px;
+  text-align: center;
+  border: 1px solid #eee;
+}
+
+.metric-card .metric-icon { font-size: 32px; margin-bottom: 16px; }
+
+.metric-card .metric-title {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  margin-bottom: 12px;
+}
+
+.metric-bar {
+  height: 8px;
+  background: #eee;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.metric-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 1.5s ease;
+}
+
+.metric-values {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-number);
+  font-size: 0.8rem;
+}
+.metric-values .before { color: #bbb; }
+.metric-values .after { font-weight: 700; color: var(--color-primary); }
+.metric-values .change {
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+.metric-values .change.positive {
+  background: rgba(27,122,78,0.1);
+  color: var(--color-primary);
+}
+
+/* ============================================================
+   SECTION 8 — FOOTER
+   ============================================================ */
+.report-footer {
+  padding: 80px 0 40px;
+  background: var(--color-bg-dark);
+  color: var(--color-text-inverse);
+  text-align: center;
+}
+
+.footer-logo {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-bottom: 16px;
+  letter-spacing: 2px;
+}
+.footer-logo .good {
+  background: linear-gradient(120deg, var(--color-primary-light), var(--color-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footer-info {
+  font-size: 0.85rem;
+  opacity: 0.5;
+  line-height: 2;
+}
+
+.footer-contact {
+  margin-top: 24px;
+  font-size: 0.85rem;
+  opacity: 0.6;
+}
+
+.footer-bottom {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 0.75rem;
+  opacity: 0.3;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.animate-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Staggered children */
+.stagger > *:nth-child(1) { transition-delay: 0.05s; }
+.stagger > *:nth-child(2) { transition-delay: 0.1s; }
+.stagger > *:nth-child(3) { transition-delay: 0.15s; }
+.stagger > *:nth-child(4) { transition-delay: 0.2s; }
+.stagger > *:nth-child(5) { transition-delay: 0.25s; }
+.stagger > *:nth-child(6) { transition-delay: 0.3s; }
+
+/* ============================================================
+   EDIT GUIDE BAR (top)
+   ============================================================ */
+.edit-guide {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 9999;
+  background: var(--color-accent);
+  color: #fff;
+  text-align: center;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+}
+.edit-guide a {
+  text-decoration: underline;
+  font-weight: 700;
+}
+.edit-guide .close-guide {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+}
+body.guide-hidden .edit-guide { display: none; }
+
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     📌 EDIT GUIDE — 上方提示列，正式上線前可移除
+     ============================================================ -->
+<div class="edit-guide" id="editGuide">
+  🛠️ Demo 模式：Hover 任何 <b>✏️ 虛線框</b> 區塊即為可自訂內容。直接修改 HTML 中的文字與圖片即可。
+  <button class="close-guide" onclick="document.body.classList.add('guide-hidden')">&times;</button>
+</div>
+
+<!-- ============================================================
+     🧭 SIDE NAVIGATION
+     ============================================================ -->
+<nav class="side-nav" id="sideNav">
+  <a href="#hero"><span class="tooltip">封面</span></a>
+  <a href="#pledge"><span class="tooltip">永續承諾</span></a>
+  <a href="#stats"><span class="tooltip">數據亮點</span></a>
+  <a href="#vision"><span class="tooltip">四大願景</span></a>
+  <a href="#highlights"><span class="tooltip">倡議亮點</span></a>
+  <a href="#timeline"><span class="tooltip">永續同行</span></a>
+  <a href="#metrics"><span class="tooltip">踏實前進</span></a>
+</nav>
+
+
+<!-- ============================================================
+     SECTION 1 — HERO 封面
+     ✏️ 修改：標題、副標、日期
+     ============================================================ -->
+<section class="hero" id="hero">
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge" data-editable>TVBS Sustainability Impact Report</div>
+    <h1 data-editable>
+      永續影響力報告<br>
+      <span class="highlight">May — Aug 2025</span>
+    </h1>
+    <p class="hero-subtitle" data-editable>
+      用好內容，把永續說好。從報導者到實踐者，TVBS GOOD 持續以行動守護地球。
+    </p>
+    <p class="hero-date" data-editable>TVBS GOOD — 2025.05 → 2025.08</p>
+  </div>
+  <div class="scroll-indicator">
+    SCROLL
+    <div class="line"></div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 2 — 永續承諾
+     ✏️ 修改：文字內容、簽名、右側圖片
+     ============================================================ -->
+<section class="pledge-section" id="pledge">
+  <div class="container">
+    <div class="section-label animate-on-scroll">01 — SUSTAINABILITY PLEDGE</div>
+    <h2 class="section-title animate-on-scroll" data-editable>永續承諾</h2>
+
+    <div class="pledge-layout">
+      <div class="pledge-text animate-on-scroll" data-editable>
+        <p>
+          在這個變化加速的時代，我們始終相信：「內容」有力量感動人心，也有能力帶來改變。
+          作為媒體，我們不只是資訊的傳遞者，更希望成為一股溫柔而堅定的力量，陪伴社會往更美好的方向前進。
+        </p>
+        <p>
+          2025 年 5 至 8 月期間，TVBS 持續深耕永續報導，從亞太永續博覽會的現場參展、
+          減塑主題策展，到國際永續論壇的報導參與，我們用行動證明：永續不只是一個議題，更是媒體的責任與使命。
+        </p>
+        <p>
+          我們深信，唯有讓永續成為日常，才能創造「韌性」的地球。
+        </p>
+        <div class="pledge-signature">
+          <div class="name">劉文硯</div>
+          <div class="title">聯利媒體 TVBS 總經理 / 永續發展委員會 主任委員</div>
+        </div>
+      </div>
+
+      <!-- ✏️ 替換圖片：把下方 div 改為 <img src="你的圖片路徑.jpg" alt="" style="width:100%;height:100%;object-fit:cover;"> -->
+      <div class="pledge-image animate-on-scroll" data-editable>
+        <div class="placeholder-text">
+          <div class="icon">📷</div>
+          在此放入總經理或團隊照片<br>
+          <small>建議尺寸：800×600 px</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 3 — 數據亮點
+     ✏️ 修改：每張卡片的數字、單位、說明、icon
+     ============================================================ -->
+<section class="stats-section" id="stats">
+  <div class="container">
+    <div class="section-label animate-on-scroll" style="color:rgba(255,255,255,0.6);">02 — KEY ACHIEVEMENTS</div>
+    <h2 class="section-title animate-on-scroll" style="color:#fff;" data-editable>這段期間，我們達成了…</h2>
+
+    <div class="stats-grid stagger">
+
+      <div class="stat-card animate-on-scroll" data-editable>
+        <div class="stat-icon">📰</div>
+        <div class="stat-number" data-count="350">0<span class="unit">篇+</span></div>
+        <div class="stat-label">永續報導</div>
+      </div>
+
+      <div class="stat-card animate-on-scroll" data-editable>
+        <div class="stat-icon">🎨</div>
+        <div class="stat-number" data-count="3">0<span class="unit">個</span></div>
+        <div class="stat-label">主題倡議策展</div>
+      </div>
+
+      <div class="stat-card animate-on-scroll" data-editable>
+        <div class="stat-icon">👁️</div>
+        <div class="stat-number" data-count="80">0<span class="unit">萬+</span></div>
+        <div class="stat-label">網站瀏覽次數</div>
+      </div>
+
+      <div class="stat-card animate-on-scroll" data-editable>
+        <div class="stat-icon">🤝</div>
+        <div class="stat-number" data-count="12">0<span class="unit">家</span></div>
+        <div class="stat-label">共好合作夥伴</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 4 — 四大願景
+     ✏️ 修改：每張卡片的標題、內文、icon、SDG 標籤
+     ============================================================ -->
+<section class="vision-section" id="vision">
+  <div class="container">
+    <div class="section-label animate-on-scroll">03 — FOUR PILLARS</div>
+    <h2 class="section-title animate-on-scroll" data-editable>四大倡議願景</h2>
+
+    <div class="vision-grid stagger">
+
+      <div class="vision-card animate-on-scroll" data-editable>
+        <div class="card-accent"></div>
+        <div class="card-icon">🌿</div>
+        <h3>環境保育</h3>
+        <p>以「ESG 轉譯者」為己任，重視並關注相關永續議題，呼籲閱聽眾正視全球困境並投入行動。</p>
+        <div class="sdg-tags">
+          <span class="sdg-tag">SDG 7</span>
+          <span class="sdg-tag">SDG 13</span>
+          <span class="sdg-tag">SDG 14</span>
+          <span class="sdg-tag">SDG 15</span>
+        </div>
+      </div>
+
+      <div class="vision-card animate-on-scroll" data-editable>
+        <div class="card-accent"></div>
+        <div class="card-icon">❤️</div>
+        <h3>社會關懷</h3>
+        <p>善盡媒體責任，關注弱勢偏鄉、貧富差距、族群平等、性別平權、友善職場等議題。</p>
+        <div class="sdg-tags">
+          <span class="sdg-tag">SDG 1</span>
+          <span class="sdg-tag">SDG 4</span>
+          <span class="sdg-tag">SDG 5</span>
+          <span class="sdg-tag">SDG 10</span>
+        </div>
+      </div>
+
+      <div class="vision-card animate-on-scroll" data-editable>
+        <div class="card-accent"></div>
+        <div class="card-icon">🔗</div>
+        <h3>共好夥伴</h3>
+        <p>促進綠色永續經濟，透過異業結合與串聯結盟，集結力量共同發聲以激發社會關注。</p>
+        <div class="sdg-tags">
+          <span class="sdg-tag">SDG 8</span>
+          <span class="sdg-tag">SDG 12</span>
+          <span class="sdg-tag">SDG 17</span>
+        </div>
+      </div>
+
+      <div class="vision-card animate-on-scroll" data-editable>
+        <div class="card-accent"></div>
+        <div class="card-icon">💪</div>
+        <h3>健康促進</h3>
+        <p>從養生、營養、醫療等各方面，全方位促進各年齡層的健康與福祉，注重智慧醫療的最新發展。</p>
+        <div class="sdg-tags">
+          <span class="sdg-tag">SDG 2</span>
+          <span class="sdg-tag">SDG 3</span>
+          <span class="sdg-tag">SDG 6</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 5 — 倡議亮點
+     ✏️ 修改：每張卡片的圖片、標題、類別、簡介
+     ============================================================ -->
+<section class="highlights-section" id="highlights">
+  <div class="container">
+    <div class="section-label animate-on-scroll">04 — SPOTLIGHTING ENDEAVORS</div>
+    <h2 class="section-title animate-on-scroll" data-editable>倡議亮點</h2>
+
+    <div class="highlights-grid stagger">
+
+      <!-- 卡片 1 -->
+      <div class="highlight-card animate-on-scroll" data-editable>
+        <!-- ✏️ 把 .card-image 裡面改為 <img> 標籤放你的圖 -->
+        <div class="card-image">
+          <div class="placeholder-text">
+            <div class="icon">📷</div>
+            亮點活動照片<br><small>16:9 比例</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">環境保育</div>
+          <h3>「減塑 2025」數位策展</h3>
+          <p>聚焦塑膠微粒議題，從海洋到餐桌，探討塑膠微粒與人類生活的連結，邀請專家提出可行建議。</p>
+        </div>
+      </div>
+
+      <!-- 卡片 2 -->
+      <div class="highlight-card animate-on-scroll" data-editable>
+        <div class="card-image">
+          <div class="placeholder-text">
+            <div class="icon">📷</div>
+            亮點活動照片<br><small>16:9 比例</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">共好夥伴</div>
+          <h3>亞太永續博覽會參展</h3>
+          <p>TVBS GOOD 以「從海洋到餐桌」為主題參展，串聯企業共好夥伴，推動減塑倡議走入線下實踐。</p>
+        </div>
+      </div>
+
+      <!-- 卡片 3 -->
+      <div class="highlight-card animate-on-scroll" data-editable>
+        <div class="card-image">
+          <div class="placeholder-text">
+            <div class="icon">📷</div>
+            亮點活動照片<br><small>16:9 比例</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">健康促進</div>
+          <h3>超高齡社會健康專題</h3>
+          <p>「健康 2.0」深入採訪百歲長者，學習長壽秘訣與人生智慧，推動全民健康新生活。</p>
+        </div>
+      </div>
+
+      <!-- 卡片 4 -->
+      <div class="highlight-card animate-on-scroll" data-editable>
+        <div class="card-image">
+          <div class="placeholder-text">
+            <div class="icon">📷</div>
+            亮點活動照片<br><small>16:9 比例</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">社會關懷</div>
+          <h3>SEWF 社會企業世界論壇</h3>
+          <p>TVBS GOOD 受邀於國際論壇分享台灣媒體推動永續的實踐經驗，擴大國際影響力。</p>
+        </div>
+      </div>
+
+      <!-- 卡片 5 -->
+      <div class="highlight-card animate-on-scroll" data-editable>
+        <div class="card-image">
+          <div class="placeholder-text">
+            <div class="icon">📷</div>
+            亮點活動照片<br><small>16:9 比例</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">環境保育</div>
+          <h3>綠電製播持續擴大</h3>
+          <p>與富威電力合作導入綠電用於製播系統，持續擴大綠電使用比例，落實媒體減碳承諾。</p>
+        </div>
+      </div>
+
+      <!-- 卡片 6 -->
+      <div class="highlight-card animate-on-scroll" data-editable>
+        <div class="card-image">
+          <div class="placeholder-text">
+            <div class="icon">📷</div>
+            亮點活動照片<br><small>16:9 比例</small>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">共好夥伴</div>
+          <h3>《一步一腳印》永續專書出版</h3>
+          <p>金鐘節目開播20年推出紀念書《一步一腳印，邁向永續路》，帶讀者看見永續行動的力量。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 6 — 永續同行 TIMELINE
+     ✏️ 修改：日期、事件標題、說明、圖片
+     ============================================================ -->
+<section class="timeline-section" id="timeline">
+  <div class="container">
+    <div class="section-label animate-on-scroll">05 — ADVANCING TOGETHER</div>
+    <h2 class="section-title animate-on-scroll" data-editable>永續同行</h2>
+
+    <div class="timeline">
+
+      <div class="timeline-item animate-on-scroll" data-editable>
+        <div class="timeline-date">2025.05</div>
+        <h3>五月 — 永續行動月延續</h3>
+        <p>延續四月啟動的永續行動月能量，持續推出減塑、節能主題報導，深化閱聽眾的永續意識。</p>
+        <div class="timeline-image">
+          <div class="placeholder-text">
+            <div class="icon" style="font-size:32px">📷</div> 活動照片 (建議 16:7 比例)
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item animate-on-scroll" data-editable>
+        <div class="timeline-date">2025.06</div>
+        <h3>六月 — 世界環境日響應</h3>
+        <p>配合世界環境日，推出系列專題報導，聚焦台灣在地環境議題與國際趨勢接軌。</p>
+      </div>
+
+      <div class="timeline-item animate-on-scroll" data-editable>
+        <div class="timeline-date">2025.07</div>
+        <h3>七月 — 極端氣候深度報導</h3>
+        <p>因應丹娜絲颱風與西南氣流強降雨，TVBS 採訪團隊深入災區，從災後觀察看見氣候韌性的關鍵力量。</p>
+        <div class="timeline-image">
+          <div class="placeholder-text">
+            <div class="icon" style="font-size:32px">📷</div> 活動照片 (建議 16:7 比例)
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline-item animate-on-scroll" data-editable>
+        <div class="timeline-date">2025.08</div>
+        <h3>八月 — 亞太永續博覽會 &amp; 減塑策展上線</h3>
+        <p>TVBS GOOD 參展亞太永續博覽會，同步上線「減塑 2025」數位策展，從線上倡議邁向線下實踐。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SECTION 7 — 踏實前進 METRICS
+     ✏️ 修改：各項指標數據、標題
+     ============================================================ -->
+<section class="metrics-section" id="metrics">
+  <div class="container">
+    <div class="section-label animate-on-scroll">06 — CONTINUING OUR JOURNEY</div>
+    <h2 class="section-title animate-on-scroll" data-editable>踏實前進</h2>
+
+    <div class="metrics-grid stagger">
+
+      <div class="metric-card animate-on-scroll" data-editable>
+        <div class="metric-icon">♻️</div>
+        <div class="metric-title">紙類回收量（較去年同期）</div>
+        <div class="metric-bar">
+          <div class="metric-bar-fill" style="width:82%; background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light))"></div>
+        </div>
+        <div class="metric-values">
+          <span class="before">去年：950 kg</span>
+          <span class="change positive">↓ 18%</span>
+          <span class="after">今年：780 kg</span>
+        </div>
+      </div>
+
+      <div class="metric-card animate-on-scroll" data-editable>
+        <div class="metric-icon">⚡</div>
+        <div class="metric-title">碳排放量 — 影印紙</div>
+        <div class="metric-bar">
+          <div class="metric-bar-fill" style="width:70%; background: linear-gradient(90deg, #2196A6, #4ECDC4)"></div>
+        </div>
+        <div class="metric-values">
+          <span class="before">去年：12,500 kg</span>
+          <span class="change positive">↓ 30%</span>
+          <span class="after">今年：8,750 kg</span>
+        </div>
+      </div>
+
+      <div class="metric-card animate-on-scroll" data-editable>
+        <div class="metric-icon">🚗</div>
+        <div class="metric-title">碳排放量 — 交通差旅</div>
+        <div class="metric-bar">
+          <div class="metric-bar-fill" style="width:95%; background: linear-gradient(90deg, var(--color-accent-2), var(--color-accent))"></div>
+        </div>
+        <div class="metric-values">
+          <span class="before">去年：5,800 kg</span>
+          <span class="change positive">↓ 5%</span>
+          <span class="after">今年：5,510 kg</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+     ✏️ 修改：聯絡資訊
+     ============================================================ -->
+<footer class="report-footer">
+  <div class="container">
+    <div class="footer-logo" data-editable>TVBS <span class="good">GOOD</span></div>
+    <div class="footer-info" data-editable>
+      ESG 永續發展部<br>
+      台北市內湖區瑞光路 451 號 11 樓<br>
+      (02) 2162-8168
+    </div>
+    <div class="footer-contact" data-editable>
+      TVBS_ESG@tvbs.com.tw
+    </div>
+    <div class="footer-bottom">
+      © 2025 TVBS Media Inc. All Rights Reserved. — Demo Version for Internal Review
+    </div>
+  </div>
+</footer>
+
+
+<!-- ============================================================
+     JAVASCRIPT — 動畫 & 計數器
+     ============================================================ -->
+<script>
+// ---- Hero particles ----
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 50; i++) {
+    const span = document.createElement('span');
+    span.style.left = Math.random() * 100 + '%';
+    span.style.animationDuration = (6 + Math.random() * 10) + 's';
+    span.style.animationDelay = Math.random() * 8 + 's';
+    span.style.width = span.style.height = (2 + Math.random() * 4) + 'px';
+    container.appendChild(span);
+  }
+})();
+
+// ---- Scroll animations ----
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+// ---- Number counter animation ----
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const el = entry.target;
+      const target = parseInt(el.getAttribute('data-count'));
+      const unit = el.querySelector('.unit');
+      const unitText = unit ? unit.textContent : '';
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 40));
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= target) {
+          current = target;
+          clearInterval(timer);
+        }
+        el.innerHTML = current.toLocaleString() + (unit ? `<span class="unit">${unitText}</span>` : '');
+      }, 30);
+      countObserver.unobserve(el);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-count]').forEach(el => countObserver.observe(el));
+
+// ---- Side navigation active state ----
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.side-nav a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 200;
+    if (window.scrollY >= top) current = section.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) {
+      link.classList.add('active');
+    }
+  });
+});
+</script>
+
+</body>
+</html>
